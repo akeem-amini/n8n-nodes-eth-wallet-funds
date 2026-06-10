@@ -4,6 +4,7 @@ import type {
 	IHttpRequestOptions,
 	INodeType,
 	INodeTypeDescription,
+	INodeProperties,
 } from 'n8n-workflow';
 import { ApplicationError, NodeConnectionTypes } from 'n8n-workflow';
 
@@ -25,7 +26,21 @@ export class EthWallet implements INodeType {
 		usableAsTool: true,
 		// Basic node details will go here
 		properties: [
-			// Resources and operations will go here
+			{
+				displayName: 'Wallet Address',
+				name: 'walletAddress',
+				type: 'string',
+				default: '',
+				placeholder: '0x...',
+				description: 'Ethereum wallet address to retrieve balance for',
+			} as INodeProperties,
+			{
+				displayName: 'Ethereum RPC URL',
+				name: 'rpcUrl',
+				type: 'string',
+				default: 'https://ethereum-rpc.publicnode.com',
+				description: 'Ethereum JSON-RPC endpoint URL',
+			} as INodeProperties,
 		],
 	};
 	// The execute method will go here
