@@ -1,6 +1,7 @@
 import type {
 	IExecuteFunctions,
 	INodeExecutionData,
+	IHttpRequestOptions,
 	INodeType,
 	INodeTypeDescription,
 } from 'n8n-workflow';
@@ -45,7 +46,7 @@ export class EthWallet implements INodeType {
 
 				const rpcUrl = this.getNodeParameter('rpcUrl', i) as string;
 
-				const response = await this.helpers.httpRequest({
+				const requestOptions: IHttpRequestOptions = {
 					method: 'POST',
 					url: rpcUrl,
 					body: {
@@ -55,7 +56,9 @@ export class EthWallet implements INodeType {
 						id: 1,
 					},
 					json: true,
-				});
+				};
+
+				const response = await this.helpers.httpRequest(requestOptions);
 
 				if (!response.result) {
 					throw new ApplicationError('No balance returned from Ethereum RPC');
@@ -70,7 +73,7 @@ export class EthWallet implements INodeType {
 						balanceHex: response.result,
 						balanceEth: formatEth(balanceWei),
 					},
-					pairedItem: { item: 0 },
+					pairedItem: { item: i },
 				});
 			} catch (error) {
 				if (this.continueOnFail()) {
