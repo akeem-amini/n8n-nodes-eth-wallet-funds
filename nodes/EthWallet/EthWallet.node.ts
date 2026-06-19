@@ -24,7 +24,7 @@ export class EthWallet implements INodeType {
 		inputs: [NodeConnectionTypes.Main],
 		outputs: [NodeConnectionTypes.Main],
 		usableAsTool: true,
-		// Basic node details will go here
+		// Basic node details will go here (parameters etc.)
 		properties: [
 			{
 				displayName: 'Wallet Address',
@@ -32,7 +32,7 @@ export class EthWallet implements INodeType {
 				type: 'string',
 				default: '',
 				placeholder: '0x...',
-				description: 'Ethereum wallet address to retrieve balance for',
+				description: 'Ethereum wallet address to retrieve the balance for',
 			} as INodeProperties,
 			{
 				displayName: 'Ethereum RPC URL',
@@ -45,12 +45,14 @@ export class EthWallet implements INodeType {
 	};
 	// The execute method will go here
 	async execute(this: IExecuteFunctions): Promise<INodeExecutionData[][]> {
+		const WEI_PER_ETH = BigInt(10 ** 18); // 1 ETH = 10^18 Wei
+
 		const items = this.getInputData();
 		const returnData: INodeExecutionData[] = [];
 
 		const formatEth = (wei: bigint): string => {
-			const whole = wei / BigInt(1000000000000000000);
-			const fraction = wei % BigInt(1000000000000000000);
+			const whole = wei / WEI_PER_ETH;
+			const fraction = wei % WEI_PER_ETH;
 
 			return `${whole}.${fraction.toString().padStart(18, '0').replace(/0+$/, '')}`;
 		};
