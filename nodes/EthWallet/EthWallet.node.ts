@@ -8,6 +8,15 @@ import type {
 } from 'n8n-workflow';
 import { ApplicationError, NodeConnectionTypes } from 'n8n-workflow';
 
+const WEI_PER_ETH = BigInt(10 ** 18); // 1 ETH = 10^18 Wei
+
+const formatEth = (wei: bigint): string => {
+	const whole = wei / WEI_PER_ETH;
+	const fraction = wei % WEI_PER_ETH;
+
+	return `${whole}.${fraction.toString().padStart(18, '0').replace(/0+$/, '')}`;
+};
+
 export class EthWallet implements INodeType {
 	description: INodeTypeDescription = {
 		subtitle: 'Eth',
@@ -43,19 +52,11 @@ export class EthWallet implements INodeType {
 			} as INodeProperties,
 		],
 	};
+
 	// The execute method will go here
 	async execute(this: IExecuteFunctions): Promise<INodeExecutionData[][]> {
-		const WEI_PER_ETH = BigInt(10 ** 18); // 1 ETH = 10^18 Wei
-
 		const items = this.getInputData();
 		const returnData: INodeExecutionData[] = [];
-
-		const formatEth = (wei: bigint): string => {
-			const whole = wei / WEI_PER_ETH;
-			const fraction = wei % WEI_PER_ETH;
-
-			return `${whole}.${fraction.toString().padStart(18, '0').replace(/0+$/, '')}`;
-		};
 
 		for (let i = 0; i < items.length; i++) {
 			try {
